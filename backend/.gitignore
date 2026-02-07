@@ -1,3 +1,8 @@
+# Environment variables (CRITICAL - contains API keys and secrets)
+.env
+.env.local
+.env.*.local
+
 # Python-generated files
 __pycache__/
 *.py[oc]
@@ -8,3 +13,35 @@ wheels/
 
 # Virtual environments
 .venv
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database
+*.db
+*.sqlite
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# PDF uploads (may contain sensitive documents)
+pdf/*.pdf
+uploads/
+
+# UV lock file (optional - can be committed for reproducibility)
+# uv.lock

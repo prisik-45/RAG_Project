@@ -1,225 +1,152 @@
 # 🤖 RAG HR Assistant
 
-A production-ready AI-powered HR chatbot that uses **Retrieval-Augmented Generation (RAG)** to answer employee questions about company policies, benefits, and procedures. Built with FastAPI, React, Ollama (Llama 3.2), and Pinecone.
+> **AI-Powered Document Intelligence System** | Built with FastAPI, React, Pinecone & Ollama
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
-![React](https://img.shields.io/badge/react-19.0-blue.svg)
+[![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://reactjs.org/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
----
-
-## 📋 Table of Contents
-
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Tech Stack](#tech-stack)
-- [Features](#features)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Running Locally](#running-locally)
-- [API Documentation](#api-documentation)
-- [Deployment](#deployment)
-- [Example Questions](#example-questions)
-- [Troubleshooting](#troubleshooting)
-- [Performance Tips](#performance-tips)
-- [Security Notes](#security-notes)
-- [Future Enhancements](#future-enhancements)
-- [Contributing](#contributing)
-- [License](#license)
+A production-ready **Retrieval-Augmented Generation (RAG)** system that transforms HR documents into an intelligent Q&A assistant. Upload PDFs or DOCX files, and get instant, context-aware answers powered by local LLMs.
 
 ---
 
-## 🎯 Overview
+## ✨ Features
 
-The RAG HR Assistant helps employees get instant, accurate answers to HR-related questions by:
+### 🎯 Core Capabilities
+- **📄 Smart Document Processing** - Automatic text extraction from PDF and DOCX files
+- **🧠 Intelligent Chunking** - Context-aware text segmentation for optimal retrieval
+- **🔍 Vector Search** - Lightning-fast semantic search using Pinecone
+- **💬 Natural Conversations** - Chat interface powered by Ollama (Llama 3.2)
+- **📚 Source Citations** - Every answer includes relevant document excerpts
 
-1. **Ingesting** HR documents (PDFs, DOCX) and converting them into searchable embeddings
-2. **Retrieving** relevant context from a vector database when users ask questions
-3. **Generating** natural language answers using a local LLM (Llama 3.2)
+### 🎨 Modern UI/UX
+- **🌙 Claude-Style Dark Theme** - Premium, eye-friendly interface
+- **📱 Fully Responsive** - Works seamlessly on desktop and mobile
+- **⚡ Real-time Updates** - Instant feedback with typing indicators
+- **🎭 Smooth Animations** - Polished micro-interactions
 
-**Key Benefits:**
-- ✅ **Privacy-First**: LLM runs locally via Ollama (no data sent to external APIs)
-- ✅ **Accurate**: RAG ensures answers are grounded in your actual HR documents
-- ✅ **Fast**: Optimized embedding model and vector search
-- ✅ **Scalable**: Ready for deployment on Render or any cloud platform
+### 🔒 Enterprise-Ready
+- **🛡️ Secure by Default** - Environment-based configuration
+- **📊 Comprehensive Logging** - Full request/response tracking
+- **🚀 Production Deployment** - Ready for Render.com deployment
+- **⚙️ Health Checks** - Built-in monitoring endpoints
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                         USER INTERFACE                          │
-│                    (React + Vite Frontend)                      │
-│                                                                 │
-│  ┌──────────────┐              ┌──────────────────┐           │
-│  │ Chat UI      │              │ Document Upload  │           │
-│  │ - Questions  │              │ - PDF/DOCX       │           │
-│  │ - Answers    │              │ - Drag & Drop    │           │
-│  └──────────────┘              └──────────────────┘           │
-└────────────────────────┬────────────────────────────────────────┘
-                         │
-                         │ HTTP/REST API
-                         ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                      BACKEND (FastAPI)                          │
-│                                                                 │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │                   RAG PIPELINE                           │  │
-│  │                                                          │  │
-│  │  1. Document Processing                                 │  │
-│  │     ├─ PDF/DOCX Parser                                  │  │
-│  │     └─ Intelligent Chunking (500 chars, 50 overlap)    │  │
-│  │                                                          │  │
-│  │  2. Embedding Generation                                │  │
-│  │     └─ sentence-transformers/all-MiniLM-L6-v2          │  │
-│  │        (384 dimensions, runs locally)                   │  │
-│  │                                                          │  │
-│  │  3. Vector Storage                                      │  │
-│  │     └─ Pinecone (cosine similarity)                     │  │
-│  │                                                          │  │
-│  │  4. Retrieval                                           │  │
-│  │     └─ Top-3 relevant chunks                            │  │
-│  │                                                          │  │
-│  │  5. Answer Generation                                   │  │
-│  │     └─ Ollama (Llama 3.2, local inference)             │  │
-│  └──────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
-                         │                    │
-                         ▼                    ▼
-              ┌──────────────────┐  ┌──────────────────┐
-              │  Pinecone Cloud  │  │  Ollama (Local)  │
-              │  Vector Database │  │  Llama 3.2 LLM   │
-              └──────────────────┘  └──────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                     Frontend (React)                        │
+│  • Claude-style Dark Theme  • Drag-and-Drop Upload          │
+│  • Real-time Chat Interface • Source Citations             │
+└────────────────────┬────────────────────────────────────────┘
+                     │ REST API
+┌────────────────────▼────────────────────────────────────────┐
+│                   Backend (FastAPI)                         │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
+│  │  Document    │  │  Embeddings  │  │  RAG Engine  │     │
+│  │  Processor   │  │   Service    │  │   Service    │     │
+│  └──────────────┘  └──────────────┘  └──────────────┘     │
+└───────┬──────────────────┬──────────────────┬──────────────┘
+        │                  │                  │
+        ▼                  ▼                  ▼
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│   PyPDF2     │  │   Pinecone   │  │    Ollama    │
+│   python-    │  │  Vector DB   │  │  Llama 3.2   │
+│   docx       │  │              │  │              │
+└──────────────┘  └──────────────┘  └──────────────┘
 ```
 
----
+### Tech Stack
 
-## 🛠️ Tech Stack
+**Backend:**
+- **FastAPI** - High-performance async API framework
+- **Pinecone** - Managed vector database for semantic search
+- **Ollama** - Local LLM inference (Llama 3.2)
+- **Sentence Transformers** - Text embedding generation
+- **UV** - Lightning-fast Python package manager
 
-### Backend
-- **Framework**: FastAPI (Python 3.10+)
-- **Environment**: UV (modern Python package manager)
-- **LLM**: Ollama with Llama 3.2 (local inference)
-- **Embeddings**: sentence-transformers/all-MiniLM-L6-v2 (local)
-- **Vector DB**: Pinecone (cloud-hosted)
-- **Document Processing**: PyPDF2, python-docx
-
-### Frontend
-- **Framework**: React 19
-- **Build Tool**: Vite
-- **Styling**: Vanilla CSS (dark theme)
-- **HTTP Client**: Axios
-- **Icons**: React Icons
-
-### Deployment
-- **Platform**: Render (or any cloud provider)
-- **Backend**: Uvicorn ASGI server
-- **Frontend**: Static site hosting
+**Frontend:**
+- **React 19** - Modern UI library
+- **Vite** - Next-generation build tool
+- **Axios** - HTTP client
+- **Custom CSS** - Claude-inspired design system
 
 ---
 
-## ✨ Features
+## 🚀 Quick Start
 
-### Document Management
-- 📄 Upload PDF and DOCX files
-- 🔪 Intelligent text chunking with overlap
-- 🧠 Local embedding generation (no API costs)
-- 💾 Automatic vector storage in Pinecone
+### Prerequisites
 
-### Chat Interface
-- 💬 Natural language Q&A
-- 📚 Source citations with relevance scores
-- ⚡ Real-time responses
-- 🎨 Beautiful dark-themed UI
+- **Python 3.12+**
+- **Node.js 18+**
+- **UV** (Python package manager)
+- **Ollama** (for local LLM)
+- **Pinecone Account** (free tier available)
 
-### Technical
-- 🔒 Privacy-first (local LLM)
-- 📊 Health monitoring
-- 🚀 Production-ready error handling
-- 📱 Mobile responsive
-- 🔄 CORS configured
-- 📝 Comprehensive logging
-
----
-
-## 📦 Prerequisites
-
-Before you begin, ensure you have:
-
-1. **Python 3.10+** installed
-2. **Node.js 18+** and npm installed
-3. **UV** package manager ([Install UV](https://github.com/astral-sh/uv))
-4. **Ollama** installed ([Install Ollama](https://ollama.ai))
-5. **Pinecone account** (free tier available at [pinecone.io](https://www.pinecone.io))
-
----
-
-## 🚀 Installation
-
-### 1. Clone the Repository
+### 1️⃣ Clone the Repository
 
 ```bash
-git clone <your-repo-url>
-cd HR_Assisstant
+git clone https://github.com/yourusername/HR_Assistant.git
+cd HR_Assistant
 ```
 
-### 2. Install Ollama and Pull Llama 3.2
-
-```bash
-# Install Ollama (macOS/Linux)
-curl -fsSL https://ollama.ai/install.sh | sh
-
-# Windows: Download from https://ollama.ai
-
-# Pull the Llama 3.2 model
-ollama pull llama3.2
-
-# Verify installation
-ollama list
-```
-
-### 3. Set Up Backend
+### 2️⃣ Backend Setup
 
 ```bash
 cd backend
 
-# Install dependencies with UV
-uv sync
+# Install UV (if not already installed)
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Or use pip
-pip install -r requirements.txt
+# Create virtual environment and install dependencies
+uv venv
+uv pip install -r requirements.txt
 
-# Copy environment template
+# Configure environment variables
 cp .env.example .env
+# Edit .env with your API keys (see Configuration section)
 
-# Edit .env and add your Pinecone API key
-# PINECONE_API_KEY=your_api_key_here
-```
-
-### 4. Set Up Pinecone
-
-```bash
-# Create Pinecone index (run once)
+# Setup Pinecone index
 uv run python scripts/setup_pinecone.py
 
-# Test Ollama connectivity
-uv run python scripts/test_ollama.py
+# Start the backend server
+uv run uvicorn app.main:app --reload
 ```
 
-### 5. Set Up Frontend
+Backend will be running at `http://localhost:8000`
+
+### 3️⃣ Frontend Setup
 
 ```bash
-cd ../frontend
+cd frontend
 
 # Install dependencies
 npm install
 
-# Copy environment template
+# Configure environment variables
 cp .env.example .env
-
 # Edit .env if needed (default: http://localhost:8000)
+
+# Start the development server
+npm run dev
+```
+
+Frontend will be running at `http://localhost:5173`
+
+### 4️⃣ Install Ollama & Download Model
+
+```bash
+# Install Ollama (Windows/Mac/Linux)
+# Visit: https://ollama.ai/download
+
+# Download Llama 3.2 model
+ollama pull llama3.2
+
+# Verify installation
+ollama list
 ```
 
 ---
@@ -228,9 +155,9 @@ cp .env.example .env
 
 ### Backend Environment Variables
 
-Edit `backend/.env`:
+Create `backend/.env` file:
 
-```bash
+```env
 # Pinecone Configuration
 PINECONE_API_KEY=your_pinecone_api_key_here
 PINECONE_ENVIRONMENT=us-east-1
@@ -244,284 +171,117 @@ OLLAMA_MODEL=llama3.2
 EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
 EMBEDDING_DIMENSION=384
 
-# Application
-DEBUG=False
-ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
-
-# Document Processing
+# Application Settings
 CHUNK_SIZE=500
 CHUNK_OVERLAP=50
 MAX_FILE_SIZE_MB=10
-
-# RAG Configuration
-TOP_K_RESULTS=3
-TEMPERATURE=0.7
-MAX_TOKENS=512
 ```
 
 ### Frontend Environment Variables
 
-Edit `frontend/.env`:
+Create `frontend/.env` file:
 
-```bash
-VITE_API_URL=http://localhost:8000
+```env
+VITE_API_BASE_URL=http://localhost:8000
 ```
 
 ---
 
-## 🏃 Running Locally
+## 📖 Usage
 
-### Start Backend
+### 1. Upload a Document
 
-```bash
-cd backend
+- Drag and drop a PDF or DOCX file
+- Or click "Choose File" to browse
+- Wait for processing (automatic chunking and embedding)
 
-# Make sure Ollama is running
-ollama serve
+### 2. Ask Questions
 
-# Start FastAPI server
-uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+- Type your question in the chat input
+- Press Enter or click the send button
+- Get instant answers with source citations
 
-# Or with Python
-python -m uvicorn app.main:app --reload
+### 3. Review Sources
+
+- Each answer includes relevant document excerpts
+- Click on sources to see the exact text used
+
+---
+
+## 🎯 Use Cases
+
+- **HR Onboarding** - Answer employee questions about policies
+- **Document Q&A** - Query technical documentation
+- **Knowledge Base** - Build searchable company wikis
+- **Research Assistant** - Analyze research papers
+- **Legal Review** - Search through contracts and agreements
+
+---
+
+## 🛠️ Development
+
+### Project Structure
+
+```
+HR_Assistant/
+├── backend/
+│   ├── app/
+│   │   ├── api/           # API routes
+│   │   ├── services/      # Business logic
+│   │   ├── config.py      # Settings
+│   │   ├── models.py      # Pydantic models
+│   │   └── main.py        # FastAPI app
+│   ├── scripts/           # Utility scripts
+│   ├── pyproject.toml     # Dependencies
+│   └── .env               # Environment variables
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx        # Main component
+│   │   ├── App.css        # Component styles
+│   │   └── index.css      # Global styles
+│   ├── package.json       # Dependencies
+│   └── .env               # Environment variables
+└── README.md
 ```
 
-Backend will be available at: **http://localhost:8000**
-API docs: **http://localhost:8000/docs**
-
-### Start Frontend
+### Running Tests
 
 ```bash
+# Backend tests
+cd backend
+uv run pytest
+
+# Frontend tests
 cd frontend
-
-# Start development server
-npm run dev
+npm test
 ```
 
-Frontend will be available at: **http://localhost:5173**
-
----
-
-## 📚 API Documentation
-
-### Endpoints
-
-#### `POST /api/upload`
-Upload and process HR documents.
-
-**Request:**
-```bash
-curl -X POST http://localhost:8000/api/upload \
-  -F "file=@employee_handbook.pdf"
-```
-
-**Response:**
-```json
-{
-  "message": "Document uploaded and processed successfully",
-  "filename": "employee_handbook.pdf",
-  "chunks_created": 42,
-  "vectors_upserted": 42
-}
-```
-
-#### `POST /api/query`
-Ask a question to the HR assistant.
-
-**Request:**
-```bash
-curl -X POST http://localhost:8000/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"question": "What is the vacation policy?"}'
-```
-
-**Response:**
-```json
-{
-  "question": "What is the vacation policy?",
-  "answer": "According to the employee handbook, full-time employees receive 15 days of paid vacation per year...",
-  "sources": [
-    {
-      "text": "Vacation Policy: All full-time employees...",
-      "score": 0.89,
-      "metadata": {
-        "filename": "employee_handbook.pdf",
-        "chunk_index": 5
-      }
-    }
-  ]
-}
-```
-
-#### `GET /api/health`
-Check system health.
-
-**Response:**
-```json
-{
-  "status": "healthy",
-  "app_name": "RAG HR Assistant",
-  "version": "1.0.0",
-  "ollama_status": "connected",
-  "pinecone_status": "connected"
-}
-```
-
----
-
-## 🌐 Deployment
-
-### Deploy to Render
-
-1. **Create Render Account**: Sign up at [render.com](https://render.com)
-
-2. **Create Pinecone Index**: Run the setup script locally first
-
-3. **Push to GitHub**: Push your code to a GitHub repository
-
-4. **Create New Blueprint**: In Render dashboard, create a new Blueprint
-
-5. **Connect Repository**: Connect your GitHub repo
-
-6. **Configure Environment Variables**: Add these in Render dashboard:
-   - `PINECONE_API_KEY`
-   - `PINECONE_ENVIRONMENT`
-   - `PINECONE_INDEX_NAME`
-   - Other variables from `.env.example`
-
-7. **Deploy**: Render will automatically deploy using `render.yaml`
-
-**Note**: Ollama cannot run on Render's free tier. For production, consider:
-- Using OpenAI API instead of Ollama
-- Deploying Ollama on a separate VM (AWS EC2, DigitalOcean)
-- Using Render's paid plans with custom Docker images
-
-### Alternative: Deploy with Docker
+### Code Quality
 
 ```bash
-# Build backend
+# Backend linting
 cd backend
-docker build -t rag-hr-backend .
+uv run ruff check .
 
-# Build frontend
-cd ../frontend
-docker build -t rag-hr-frontend .
-
-# Run with docker-compose
-docker-compose up
+# Frontend linting
+cd frontend
+npm run lint
 ```
 
 ---
 
-## 💡 Example Questions
+## 🚢 Deployment
 
-Once you've uploaded HR documents, try asking:
+### Deploy to Render.com
 
-- "What is the vacation policy for new employees?"
-- "How do I request parental leave?"
-- "What are the health insurance options?"
-- "What is the remote work policy?"
-- "How does the 401k matching work?"
-- "What are the performance review procedures?"
-- "How do I report workplace harassment?"
-- "What are the sick leave policies?"
+The project includes `render.yaml` for easy deployment:
 
----
+1. **Push to GitHub**
+2. **Connect Render to your repository**
+3. **Set environment variables** in Render dashboard
+4. **Deploy!**
 
-## 🔧 Troubleshooting
-
-### Ollama Connection Issues
-
-```bash
-# Check if Ollama is running
-curl http://localhost:11434/api/tags
-
-# Restart Ollama
-ollama serve
-
-# Check model availability
-ollama list
-```
-
-### Pinecone Connection Issues
-
-```bash
-# Verify API key
-python -c "from app.config import settings; print(settings.PINECONE_API_KEY)"
-
-# Re-run setup script
-uv run python scripts/setup_pinecone.py
-```
-
-### Frontend Can't Connect to Backend
-
-- Check CORS settings in `backend/app/config.py`
-- Verify `VITE_API_URL` in `frontend/.env`
-- Ensure backend is running on port 8000
-
-### Embedding Model Download Issues
-
-```bash
-# Manually download model
-python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
-```
-
----
-
-## ⚡ Performance Tips
-
-1. **GPU Acceleration**: If you have a GPU, PyTorch will automatically use it for embeddings
-2. **Batch Processing**: Upload multiple documents at once for better efficiency
-3. **Chunk Size**: Adjust `CHUNK_SIZE` based on your document structure (default: 500)
-4. **Top-K Results**: Increase `TOP_K_RESULTS` for more context (default: 3)
-5. **Caching**: Consider adding Redis for frequently asked questions
-
----
-
-## 🔒 Security Notes
-
-### Current Implementation
-- ✅ CORS configured for specific origins
-- ✅ File type validation (PDF/DOCX only)
-- ✅ File size limits (10MB max)
-- ✅ Environment variable management
-- ✅ No hardcoded secrets
-
-### Production Recommendations
-- 🔐 Add authentication (JWT, OAuth)
-- 🔐 Implement rate limiting
-- 🔐 Use HTTPS only
-- 🔐 Add input sanitization
-- 🔐 Implement audit logging
-- 🔐 Regular security updates
-- 🔐 Encrypt sensitive data at rest
-
----
-
-## 🚀 Future Enhancements
-
-### Short Term
-- [ ] **Chat History**: Persist conversation history in database
-- [ ] **Multi-file Upload**: Batch upload multiple documents
-- [ ] **Document Management**: View, delete, and update uploaded documents
-- [ ] **Export Conversations**: Download chat history as PDF
-
-### Medium Term
-- [ ] **User Authentication**: Role-based access control (RBAC)
-- [ ] **Multi-language Support**: Translate questions and answers
-- [ ] **Document Versioning**: Track changes to HR policies
-- [ ] **Advanced Search**: Filter by document, date, or category
-- [ ] **Analytics Dashboard**: Track usage, popular questions, satisfaction
-
-### Long Term
-- [ ] **SSO Integration**: SAML, OAuth, Active Directory
-- [ ] **Fine-tuning**: Custom model trained on company data
-- [ ] **Voice Input**: Speech-to-text for questions
-- [ ] **Hybrid Search**: Combine vector search with keyword search
-- [ ] **Redis Caching**: Cache frequent queries
-- [ ] **Multi-tenant Support**: Separate data for different organizations
-- [ ] **Slack/Teams Integration**: Chatbot in workplace tools
-- [ ] **Mobile Apps**: Native iOS and Android apps
+See [deployment guide](docs/deployment.md) for detailed instructions.
 
 ---
 
@@ -537,28 +297,33 @@ Contributions are welcome! Please follow these steps:
 
 ---
 
-## 📄 License
+## 📝 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
 ## 🙏 Acknowledgments
 
-- **Ollama** for local LLM inference
-- **Pinecone** for vector database
-- **Hugging Face** for sentence-transformers
-- **FastAPI** for the excellent web framework
-- **React** and **Vite** for modern frontend development
+- **Ollama** - For making local LLMs accessible
+- **Pinecone** - For powerful vector search
+- **FastAPI** - For the amazing web framework
+- **React** - For the UI library
 
 ---
 
-## 📞 Support
+## 📧 Contact
 
-For issues, questions, or suggestions:
-- Open an issue on GitHub
-- Contact: your-email@example.com
+**Your Name** - [@yourtwitter](https://twitter.com/yourtwitter)
+
+Project Link: [https://github.com/yourusername/HR_Assistant](https://github.com/yourusername/HR_Assistant)
 
 ---
 
-**Built with ❤️ for better HR experiences**
+<div align="center">
+
+**⭐ Star this repo if you find it helpful!**
+
+Made with ❤️ by [Your Name]
+
+</div>
